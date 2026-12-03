@@ -1,0 +1,11 @@
+body {
+	background-color: pink;
+}
+
+p {
+	max-width: 500px; 
+}
+
+img {
+	max-width: 100%;
+}
