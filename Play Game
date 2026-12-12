@@ -1,0 +1,9 @@
+<section id="play-game">
+  <h2>Play Game</h2>
+  <p>Grow a caterpillar! Drag him to the food you think will turn him into a butterfly.</p>
+  <p><a href="play-game/index.html">Play the game</a></p>
+
+  <iframe src="play-game/index.html" title="grow a caterpillar game"
+          style="width:100%;max-width:960px;aspect-ratio:16/9;border:0;border-radius:8px"
+          allowfullscreen></iframe>
+</section>
