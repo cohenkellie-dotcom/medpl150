@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>grow a caterpillar!</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 300; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+    transform-origin: 0 0; overflow: hidden; touch-action: none; user-select: none;
+    -webkit-user-select: none; color: #fff; text-align: center; background: #78c3ff; }
+  .abs { position: absolute; }
+  #title { left: 0; width: 1920px; top: 100px; font-size: 110px; margin: 0; font-weight: 300; }
+  #sub   { left: 0; width: 1920px; top: 215px; font-size: 46px; }
+  #msg   { left: 0; width: 1920px; top: 330px; font-size: 90px; line-height: 1.2; white-space: pre-line; }
+  #again { left: 760px; width: 400px; top: 690px; font-size: 44px; cursor: pointer;
+    background: none; border: 0; color: #fff; font-family: inherit; font-weight: 300; }
+  #again:hover { text-decoration: underline; }
+  .food { transition: transform .2s; }
+  .food.hot { transform: scale(1.12); }
+  #cat { cursor: grab; z-index: 5;
+    transition: left .35s cubic-bezier(.3,1.4,.5,1), top .35s cubic-bezier(.3,1.4,.5,1); }
+  #cat.drag { cursor: grabbing; transition: none; filter: drop-shadow(0 14px 14px rgba(0,0,0,.2)); }
+  #cat.idle { animation: wiggle 2.2s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  #fly { pointer-events: none; z-index: 4; left: 0; top: 0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <h1 id="title" class="abs">grow a caterpillar!</h1>
+  <div id="sub" class="abs">drag the caterpillar to the food you think will grow him into a butterfly.</div>
+  <div id="msg" class="abs hidden"></div>
+
+  <!-- apple -->
+  <div id="apple" class="abs food" style="width:260px;height:286px">
+    <svg viewBox="0 0 200 220" width="260" height="286">
+      <path d="M100 55C60 35 10 55 10 120C10 175 55 215 100 205C145 215 190 175 190 120C190 55 140 35 100 55Z" fill="#e53935"/>
+      <path d="M100 55C105 35 115 15 135 5" stroke="#5d4037" stroke-width="14" stroke-linecap="round" fill="none"/>
+      <path d="M95 40C70 10 40 10 30 25C45 50 80 55 95 40Z" fill="#388e3c"/>
+    </svg>
+  </div>
+
+  <!-- burger -->
+  <div id="burger" class="abs food" style="width:300px;height:250px">
+    <svg viewBox="0 0 240 200" width="300" height="250">
+      <path d="M18 88C18 15 222 15 222 88Z" fill="#e8a04c" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+      <g fill="#fff"><ellipse cx="70" cy="52" rx="6" ry="9"/><ellipse cx="112" cy="36" rx="5" ry="8"/>
+        <ellipse cx="150" cy="52" rx="6" ry="9"/><ellipse cx="185" cy="68" rx="7" ry="6"/><ellipse cx="95" cy="68" rx="5" ry="5"/></g>
+      <rect x="25" y="92" width="190" height="16" rx="8" fill="#d62a1c" stroke="#111" stroke-width="6"/>
+      <path d="M22 114H218L160 130L22 122Z" fill="#ffee00" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M25 124Q50 142 75 128T125 130T175 128T215 126V138H25Z" fill="#6bbf3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="30" y="138" width="180" height="16" rx="6" fill="#a8654a" stroke="#111" stroke-width="5"/>
+      <rect x="18" y="158" width="204" height="30" rx="15" fill="#e8a04c" stroke="#111" stroke-width="7"/>
+    </svg>
+  </div>
+
+  <!-- lollipop -->
+  <div id="candy" class="abs food" style="width:230px;height:345px">
+    <svg viewBox="0 0 200 300" width="230" height="345">
+      <rect x="92" y="150" width="16" height="140" rx="8" fill="#fff" stroke="#d1604a" stroke-width="6"/>
+      <circle cx="100" cy="100" r="90" fill="#ffd3e1" stroke="#ff7aa2" stroke-width="10"/>
+      <g fill="none" stroke="#ff7aa2" stroke-width="12"><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="36"/><circle cx="100" cy="100" r="12"/></g>
+    </svg>
+  </div>
+
+  <!-- caterpillar -->
+  <div id="cat" class="abs idle" style="width:330px;height:138px">
+    <svg viewBox="0 0 360 150" width="330" height="138">
+      <g fill="#bad62f" stroke="#8bc34a" stroke-width="3">
+        <circle cx="330" cy="100" r="26"/><circle cx="282" cy="96" r="33"/><circle cx="224" cy="92" r="40"/><circle cx="160" cy="96" r="44"/></g>
+      <g stroke="#8bc34a" stroke-width="9" stroke-linecap="round" fill="none">
+        <path d="M330 82V118"/><path d="M282 70V122"/><path d="M224 56V128"/><path d="M160 58V132"/></g>
+      <g fill="#bad62f" stroke="#8bc34a" stroke-width="3"><ellipse cx="300" cy="132" rx="14" ry="6"/><ellipse cx="200" cy="136" rx="14" ry="6"/><ellipse cx="120" cy="136" rx="14" ry="6"/></g>
+      <circle cx="68" cy="82" r="60" fill="#bad62f" stroke="#8bc34a" stroke-width="3"/>
+      <g stroke="#0b6b3a" stroke-width="3" fill="none"><path d="M40 30Q30 15 18 14"/><path d="M92 28Q110 8 140 10"/></g>
+      <g fill="#0b6b3a"><circle cx="16" cy="13" r="6"/><circle cx="142" cy="10" r="6"/><circle cx="50" cy="84" r="4"/><circle cx="82" cy="84" r="4"/></g>
+    </svg>
+  </div>
+
+  <!-- butterfly -->
+  <div id="fly" class="abs hidden" style="width:300px;height:200px">
+    <svg viewBox="0 0 300 200" width="300" height="200">
+      <g fill="#ffab3d"><ellipse cx="82" cy="100" rx="78" ry="52" transform="rotate(-12 82 100)"/>
+        <ellipse cx="218" cy="92" rx="78" ry="52" transform="rotate(12 218 92)"/>
+        <ellipse cx="110" cy="148" rx="50" ry="14" transform="rotate(10 110 148)" opacity=".7"/>
+        <ellipse cx="190" cy="148" rx="50" ry="14" transform="rotate(-10 190 148)" opacity=".7"/></g>
+      <g stroke="#7cc144" stroke-width="8" stroke-linecap="round" fill="none"><path d="M40 92L150 112"/><path d="M260 82L150 112"/></g>
+      <g fill="#ee4b2b"><circle cx="40" cy="92" r="18"/><circle cx="260" cy="82" r="18"/></g>
+      <g fill="#ffe81a"><circle cx="40" cy="92" r="8"/><circle cx="260" cy="82" r="8"/></g>
+      <ellipse cx="150" cy="115" rx="13" ry="58" fill="#6b3a12"/>
+      <g stroke="#111" stroke-width="2" fill="none"><path d="M146 60Q120 20 112 40"/><path d="M154 60Q180 20 188 40"/></g>
+    </svg>
+  </div>
+
+  <button id="again" class="abs hidden">start over</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cat = $('cat'), fly = $('fly'), again = $('again');
+const foods = { apple: $('apple'), burger: $('burger'), candy: $('candy') };
+
+// positions on the 1920x1080 stage (x, y = top-left corner)
+const pos = { apple: [280, 470], burger: [820, 480], candy: [1400, 430] };
+const CAT = [790, 820];
+
+// what each food leads to: background color + message (apple is the winner)
+const endings = {
+  apple:  { bg: '#ffa066', msg: "you win!\nit’s six days later,\nand the caterpillar\nis now a butterfly!" },
+  burger: { bg: '#ffcddf', msg: "enjoying the burger,\nthe caterpillar eats\ntoo fast and chokes ;(" },
+  candy:  { bg: '#c4aaff', msg: "amidst a sugar rush, the\ncaterpillar got too excited\nand fell off of the tree\nhe was climbing :(" }
+};
+
+function put(el, p) { el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px'; }
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = 'scale(' + s + ') translate(-50%,-50%)';
+}
+addEventListener('resize', fit); fit();
+
+let state = 'start', flyRAF = 0;
+
+function start() {
+  state = 'start';
+  stage.style.background = '#78c3ff';
+  $('title').classList.remove('hidden'); $('sub').classList.remove('hidden');
+  $('msg').classList.add('hidden'); again.classList.add('hidden');
+  fly.classList.add('hidden'); cancelAnimationFrame(flyRAF);
+  for (const k in foods) { foods[k].classList.remove('hidden', 'hot'); put(foods[k], pos[k]); }
+  cat.classList.remove('hidden', 'drag'); cat.classList.add('idle'); put(cat, CAT);
+}
+
+function finish(k) {
+  state = 'end';
+  stage.style.background = endings[k].bg;
+  $('title').classList.add('hidden'); $('sub').classList.add('hidden');
+  $('msg').textContent = endings[k].msg; $('msg').classList.remove('hidden');
+  again.classList.remove('hidden');
+  for (const f in foods) foods[f].classList.add('hidden');
+  cat.classList.add('hidden');
+  if (k === 'apple') { fly.classList.remove('hidden'); flyAround(); }
+}
+
+// butterfly wanders around the screen on the win ending
+function flyAround() {
+  let x = 810, y = 20, tx = x, ty = y, tilt = 0;
+  const pick = () => { tx = Math.random() * 1620; ty = Math.random() * 880; };
+  pick();
+  function step(now) {
+    const t = now / 1000, dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy);
+    if (d < 40) pick(); else { x += dx / d * 4.5; y += dy / d * 4.5; }   // 4.5 = speed
+    tilt += ((dx / (d || 1)) * 14 - tilt) * 0.05;
+    const bob = Math.sin(t * 3) * 14, flap = 0.55 + 0.45 * Math.abs(Math.sin(t * 9));
+    fly.style.transform = 'translate(' + x + 'px,' + (y + bob) + 'px) rotate(' + tilt + 'deg) scale(' + flap + ',1)';
+    flyRAF = requestAnimationFrame(step);
+  }
+  flyRAF = requestAnimationFrame(step);
+}
+
+// which food is the caterpillar's center over?
+function hit() {
+  const c = cat.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+  for (const k in foods) {
+    const r = foods[k].getBoundingClientRect();
+    if (cx > r.left && cx < r.right && cy > r.top && cy < r.bottom) return k;
+  }
+  return null;
+}
+
+// dragging (mouse and touch)
+let off = null;
+cat.addEventListener('pointerdown', e => {
+  if (state !== 'start') return;
+  const st = stage.getBoundingClientRect(), s = st.width / 1920;
+  off = { x: (e.clientX - st.left) / s - parseFloat(cat.style.left),
+          y: (e.clientY - st.top) / s - parseFloat(cat.style.top) };
+  cat.setPointerCapture(e.pointerId);
+  cat.classList.add('drag'); cat.classList.remove('idle'); e.preventDefault();
+});
+cat.addEventListener('pointermove', e => {
+  if (!off) return;
+  const st = stage.getBoundingClientRect(), s = st.width / 1920;
+  cat.style.left = ((e.clientX - st.left) / s - off.x) + 'px';
+  cat.style.top  = ((e.clientY - st.top) / s - off.y) + 'px';
+  const h = hit(); for (const k in foods) foods[k].classList.toggle('hot', k === h);
+});
+function release() {
+  if (!off) return; off = null; cat.classList.remove('drag');
+  const h = hit(); for (const k in foods) foods[k].classList.remove('hot');
+  if (h) finish(h); else { cat.classList.add('idle'); put(cat, CAT); }
+}
+cat.addEventListener('pointerup', release);
+cat.addEventListener('pointercancel', release);
+again.addEventListener('click', start);
+
+start();
+</script>
+</body>
+</html>
